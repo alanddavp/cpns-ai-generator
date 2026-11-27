@@ -1,10 +1,43 @@
 'use strict';
 /* ===== Util & data ===== */
 const K = { bank: 'cpns_bank', hist: 'cpns_hist', sess: 'cpns_sess' };
-const MATERI = {
-  TWK: ['Pancasila', 'UUD 1945', 'NKRI', 'Bhinneka Tunggal Ika', 'Nasionalisme', 'Integritas', 'Bela Negara', 'Pilar Negara', 'Bahasa Indonesia', 'Sejarah Nasional'],
-  TIU: ['Verbal Analogi', 'Verbal Silogisme', 'Verbal Analitis', 'Numerik Deret', 'Numerik Aritmatika', 'Numerik Perbandingan', 'Figural'],
-  TKP: ['Pelayanan Publik', 'Jejaring Kerja', 'Sosial Budaya', 'Teknologi Informasi', 'Profesionalisme', 'Anti Radikalisme']
+const KISI = {
+  TWK: { 'Nasionalisme': [], 'Integritas': [], 'Bela Negara': [], 'Pancasila': [], 'UUD 1945': [], 'NKRI': [], 'Bhinneka Tunggal Ika': [], 'Bahasa Indonesia': [] },
+  TIU: { 'Verbal': ['Silogisme', 'Penalaran Induktif', 'Analitis'], 'Numerik': ['Berhitung', 'Deret Angka', 'Perbandingan Kuantitatif', 'Soal Cerita'], 'Figural': ['Serial', 'Analogi', 'Penalaran Matriks'] },
+  TKP: { 'Pelayanan Publik': [], 'Jejaring Kerja': [], 'Sosial Budaya': [], 'Adaptasi Teknologi Informasi dan Komunikasi': [], 'Profesionalisme': [], 'Anti Radikalisme': [] }
+};
+const CATS = Object.keys(KISI);
+const GOAL = {
+  'Nasionalisme': 'memahami dan menerapkan nilai nasionalisme dalam kehidupan berbangsa dan bernegara',
+  'Integritas': 'keselarasan pikiran, perkataan, sikap, dan tindakan berdasarkan kejujuran, tanggung jawab, konsistensi, keteguhan moral, dan komitmen pada kepentingan bangsa dan negara',
+  'Bela Negara': 'mengaktualisasikan nilai bela negara: cinta tanah air, kesadaran berbangsa, kesetiaan pada Pancasila, dan kerelaan berkorban untuk bangsa dan negara',
+  'Pancasila': 'memahami, menganalisis, dan menerapkan nilai Pancasila sebagai dasar dan ideologi negara (bagian dari empat konsensus kebangsaan)',
+  'UUD 1945': 'memahami, menganalisis, dan menerapkan UUD Negara Republik Indonesia Tahun 1945 sebagai hukum dasar tertulis (bagian dari empat konsensus kebangsaan)',
+  'NKRI': 'memahami, menganalisis, dan menerapkan nilai NKRI sebagai bentuk negara (bagian dari empat konsensus kebangsaan)',
+  'Bhinneka Tunggal Ika': 'memahami, menganalisis, dan menerapkan Bhinneka Tunggal Ika sebagai semboyan negara yang menegaskan persatuan dalam keberagaman (bagian dari empat konsensus kebangsaan)',
+  'Bahasa Indonesia': 'pengetahuan kebahasaan dan kemampuan berbahasa Indonesia yang baik dan/atau benar untuk memahami, menggunakan, mengevaluasi, dan merefleksi informasi',
+  'Silogisme': 'penalaran deduktif: menghubungkan premis untuk menarik satu kesimpulan yang pasti benar tanpa asumsi di luar informasi',
+  'Penalaran Induktif': 'mengidentifikasi pola, tren, atau prinsip umum dari informasi terpisah untuk generalisasi atau perkiraan yang paling berpeluang benar',
+  'Analitis': 'mengurai informasi kompleks, memetakan hubungan antarvariabel, dan mengevaluasi kombinasi keputusan yang valid berdasarkan syarat dan batasan',
+  'Berhitung': 'kemampuan berhitung, dikemas sebagai penalaran multilangkah (bukan hitungan satu langkah)',
+  'Deret Angka': 'melihat pola hubungan angka',
+  'Perbandingan Kuantitatif': 'menarik kesimpulan dari dua atau tiga data kuantitatif',
+  'Soal Cerita': 'analisis kuantitatif dari informasi yang diberikan',
+  'Serial': 'melihat pola hubungan dalam bentuk gambar',
+  'Analogi': 'bernalar melalui perbandingan dua gambar yang berhubungan, lalu menerapkan hubungan itu pada situasi lain',
+  'Penalaran Matriks': 'memahami pola dari berbagai perspektif dan menentukan perspektif yang menyelesaikan masalah',
+  'Verbal': 'kemampuan verbal', 'Numerik': 'kemampuan numerik', 'Figural': 'kemampuan figural',
+  'Pelayanan Publik': 'memberi pelayanan terbaik kepada publik: ramah, cekatan, tanpa pamrih, dan memperbaiki kualitas pelayanan secara berkesinambungan',
+  'Jejaring Kerja': 'membangun dan memelihara kolaborasi internal dan eksternal untuk mencapai tujuan organisasi',
+  'Sosial Budaya': 'membangun hubungan sosial yang positif dengan menghargai keragaman latar belakang sosial budaya',
+  'Adaptasi Teknologi Informasi dan Komunikasi': 'menyesuaikan diri dengan perkembangan TIK, memanfaatkannya secara bijak dan etis untuk menyelesaikan tugas',
+  'Profesionalisme': 'menampilkan keahlian, akuntabilitas, integritas, serta komitmen bekerja dan berkontribusi dalam organisasi',
+  'Anti Radikalisme': 'berpikir dan bertindak bijak, menolak kekerasan dan pemaksaan kehendak atas keyakinan pribadi, serta menerima perbedaan ideologi yang tidak bertentangan dengan ideologi bangsa'
+};
+const JENIS = {
+  TWK: ['Campuran', 'Studi Kasus', 'Analisis', 'Evaluasi', 'Pemecahan Masalah'],
+  TIU: ['Campuran', 'Penalaran', 'Analisis', 'Pemecahan Masalah'],
+  TKP: ['Campuran', 'Studi Kasus', 'Evaluasi', 'Pemecahan Masalah']
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,29 +49,56 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 
 const S = {
   tab: 'home', bank: load(K.bank, []), hist: load(K.hist, []), exam: load(K.sess, null),
-  ai: 'ChatGPT', pr: { cat: 'TWK', materi: MATERI.TWK[0], n: 10, lvl: 'Sedang' },
+  ai: 'ChatGPT', pr: { cat: 'TWK', materi: 'ALL', sub: 'ALL', n: 10, cust: false, jenis: 'Campuran' }, out: null,
   flt: 'ALL', txt: '', rep: null, res: null
 };
 
-/* ===== Generator prompt ===== */
-function promptText() {
-  const { cat, materi, n, lvl } = S.pr, tkp = cat === 'TKP';
-  const ex = tkp
-    ? `{"kategori":"TKP","materi":"${materi}","tingkat":"${lvl}","soal":"...","opsi":["...","...","...","...","..."],"skor":[5,4,3,2,1],"pembahasan":"..."}`
-    : `{"kategori":"${cat}","materi":"${materi}","tingkat":"${lvl}","soal":"...","opsi":["...","...","...","...","..."],"jawaban":"A","pembahasan":"..."}`;
-  return `Kamu adalah penyusun soal SKD CPNS (CAT BKN) yang berpengalaman.
-Buat ${n} soal ${cat} dengan materi "${materi}", tingkat kesulitan ${lvl}.
-
-Aturan:
-- Bahasa Indonesia baku, gaya soal SKD CPNS terbaru.
-- Setiap soal punya tepat 5 opsi (urutan A sampai E), tanpa awalan huruf di teks opsi.
-- ${tkp ? 'TKP tidak punya satu jawaban benar. Isi "skor" dengan 5 angka (1-5) sesuai urutan opsi; tiap angka dipakai satu kali.' : 'Isi "jawaban" dengan satu huruf A-E.'}
-- Pembahasan 2-3 kalimat yang menjelaskan alasannya.
-- Setiap soal berbeda topik dan tidak mengulang.
-- Tampilkan dalam satu blok kode json agar mudah disalin.${S.ai === 'Claude' ? '\n- Jika terlalu panjang, bagi per 10 soal dan lanjutkan saat saya mengetik "lanjut".' : ''}
-
-Keluarkan HANYA JSON array yang valid, tanpa teks lain, dengan format:
-[${ex}]`;
+/* ===== Generator prompt HOTS (kisi-kisi SKD 2026) ===== */
+function buildPrompt(cat, n, paket) {
+  const claude = S.ai === 'Claude', gen = claude ? 'Claude' : 'ChatGPT', code = claude ? 'CLAUDE' : 'GPT';
+  const p = S.pr, all = KISI[cat], tkp = cat === 'TKP';
+  const mats = paket || p.materi === 'ALL' ? Object.keys(all) : [p.materi];
+  const subs = !paket && mats.length === 1 && p.sub !== 'ALL' ? [p.sub] : mats.flatMap(m => all[m]);
+  const items = subs.length ? subs : mats;
+  const jenis = paket || p.jenis === 'Campuran' ? 'Campuran (variasikan: ' + JENIS[cat].slice(1).join(', ') + ')' : p.jenis;
+  const ex = { id: `${cat}-2026-${code}-0001`, generator: gen, tahun: 2026, kategori: cat, materi: '...', submateri: '...', level: 'HOTS', jenis: '...', soal: '...', opsi: { A: '...', B: '...', C: '...', D: '...', E: '...' } };
+  if (tkp) ex.skor = { A: 3, B: 5, C: 1, D: 4, E: 2 }; else ex.jawaban = 'A';
+  ex.pembahasan = '...'; ex.analisis_opsi = { A: '...', B: '...', C: '...', D: '...', E: '...' };
+  ex.kompetensi_diuji = '...'; ex.strategi_mengerjakan = '...'; ex.sumber_kisi = 'Kisi-kisi SKD CPNS 2026';
+  const rules = tkp ? [
+    '- TKP tidak punya satu jawaban benar. Beri skor 1-5 pada setiap opsi, tiap angka dipakai tepat satu kali. Posisi skor harus acak, jangan selalu A=1 sampai E=5.',
+    '- Kelima opsi harus sama-sama masuk akal dengan kualitas tindakan berbeda. Jangan buat satu opsi jelas baik dan empat opsi jelas buruk.',
+    '- Gunakan situasi kerja ASN: dilema kerja, konflik prioritas, keterbatasan sumber daya, perbedaan pendapat, atau pengambilan keputusan.'
+  ] : [
+    '- Hanya satu jawaban benar. Jangan ada dua opsi yang sama-sama benar.',
+    cat === 'TIU' ? '- Verifikasi hitungan, pola, dan premis langkah demi langkah sebelum menetapkan kunci. Soal harus menguji penalaran, bukan hitungan satu langkah.' : '- Gunakan kasus atau situasi yang menuntut analisis dan keputusan, bukan hafalan pasal atau definisi.'
+  ];
+  if (mats.includes('Figural')) rules.push('- Soal figural harus bisa dipahami tanpa gambar: pakai deskripsi teks atau barisan simbol Unicode. Jangan buat soal yang bergantung pada gambar.');
+  const L = [
+    `Kamu adalah penyusun soal SKD CPNS 2026 (CAT BKN) yang berpengalaman. Generator: ${gen}.`,
+    'Sumber kisi-kisi: SKD CPNS 2026 (Kepmen PANRB No. 674 Tahun 2026). Gunakan hanya materi di bawah; jangan menambah materi atau mengarang rincian kisi-kisi.',
+    '', `TUGAS: buat ${n} soal ${cat} berlevel HOTS${paket ? ' (bagian dari Paket SKD Lengkap 30 TWK + 35 TIU + 45 TKP; sebar merata pada semua materi)' : ''}.`,
+    `Materi: ${mats.join(', ')}`
+  ];
+  if (subs.length) L.push(`Submateri: ${subs.join(', ')}`);
+  L.push('Kompetensi yang diuji:', ...items.map(x => `- ${x}: ${GOAL[x]}`));
+  if (items.length > 1) L.push('Sebar soal secara proporsional pada butir di atas.');
+  L.push(`Jenis soal: ${jenis}`, '', 'STANDAR HOTS:',
+    '- Semua soal HOTS: menguji analisis, penerapan, evaluasi, penalaran, interpretasi informasi, pengambilan keputusan, atau pemecahan masalah.',
+    '- Dilarang soal hafalan definisi atau fakta langsung. Soal panjang belum tentu HOTS.',
+    '- Distraktor masuk akal, setara tingkat kelayakannya, tidak mudah dieliminasi, dan tidak membuat soal ambigu.',
+    ...rules,
+    '- Setiap soal berbeda konteks; tidak ada duplikasi dalam batch ini.',
+    '- Periksa ulang kunci/skor, hitungan, dan premis sebelum menulis output. Jika tidak yakin dengan isi regulasi, tulis konsep umum dan jangan mengarang pasal atau angka.',
+    '- Pembahasan lengkap, ditambah analisis_opsi untuk setiap opsi A-E.',
+    '', 'ATURAN OUTPUT:',
+    '- Keluarkan HANYA array JSON valid: tanpa markdown fence, teks pembuka, atau teks penutup.',
+    '- Gunakan tanda kutip ganda dan escape karakter khusus. Isi "submateri" dengan "-" bila materi tidak punya submateri.',
+    `- ID berurutan: ${cat}-2026-${code}-0001, 0002, dan seterusnya.`,
+    claude ? '- Jawab langsung di chat tanpa membuat artifact atau file.' : '- Jawab langsung di chat tanpa Canvas, tabel, atau ringkasan.');
+  if (n > 10) L.push('- Jika output terlalu panjang, kirim per 10 soal sebagai array JSON terpisah dan lanjutkan saat saya mengetik "lanjut" (ID tetap berurutan).');
+  L.push('', 'SCHEMA (satu elemen array):', JSON.stringify(ex, null, 1));
+  return L.join('\n');
 }
 
 /* ===== Import, QC, duplikat ===== */
@@ -50,17 +110,24 @@ function parse(t) {
   if (a < 0 || b < a) throw Error('array JSON ([ ... ]) tidak ditemukan');
   return JSON.parse(t.slice(a, b + 1));
 }
+const toArr = x => Array.isArray(x) ? x : x && typeof x === 'object' ? [...'ABCDE'].map(k => x[k]) : null;
 function validate(o) {
-  const e = [], k = String(o.kategori || '').toUpperCase();
-  if (!MATERI[k]) e.push('kategori harus TWK/TIU/TKP');
+  const e = [], k = String(o.kategori || '').toUpperCase(), op = toArr(o.opsi);
+  if (!CATS.includes(k)) e.push('kategori harus TWK/TIU/TKP');
   if (typeof o.soal !== 'string' || o.soal.trim().length < 15) e.push('soal terlalu pendek');
-  if (!Array.isArray(o.opsi) || o.opsi.length !== 5 || o.opsi.some(x => !String(x).trim())) e.push('opsi harus 5 isian');
+  if (!op || op.length !== 5 || op.some(x => !String(x ?? '').trim())) e.push('opsi A-E harus lengkap');
   let j, skor;
-  if (k === 'TKP') { skor = o.skor; if (!Array.isArray(skor) || skor.length !== 5 || skor.some(x => !(x >= 1 && x <= 5))) e.push('skor harus 5 angka 1-5'); }
-  else if (MATERI[k]) { const s = String(o.jawaban || '').trim().toUpperCase(); j = s.length === 1 ? 'ABCDE'.indexOf(s) : -1; if (j < 0) e.push('jawaban harus A-E'); }
+  if (k === 'TKP') {
+    skor = toArr(o.skor);
+    if (!skor || skor.length !== 5 || skor.some(x => !Number.isInteger(+x) || x < 1 || x > 5) || new Set(skor.map(Number)).size !== 5) e.push('skor harus 5 angka berbeda (1-5)');
+    else skor = skor.map(Number);
+  } else if (CATS.includes(k)) {
+    const s = String(o.jawaban || '').trim().toUpperCase(); j = s.length === 1 ? 'ABCDE'.indexOf(s) : -1;
+    if (j < 0) e.push('jawaban harus A-E');
+  }
   if (!o.pembahasan || String(o.pembahasan).trim().length < 10) e.push('pembahasan kosong');
   if (e.length) return { e };
-  return { q: { id: uid(), kategori: k, materi: String(o.materi || 'Umum'), tingkat: String(o.tingkat || 'Sedang'), soal: o.soal.trim(), opsi: o.opsi.map(x => String(x).trim()), jawaban: j, skor, pembahasan: String(o.pembahasan).trim() } };
+  return { q: { id: uid(), kid: o.id ? String(o.id) : '', kategori: k, materi: String(o.materi || 'Umum'), sub: String(o.submateri || ''), jenis: String(o.jenis || ''), gen: String(o.generator || ''), tingkat: String(o.level || o.tingkat || 'HOTS'), soal: o.soal.trim(), opsi: op.map(x => String(x).trim()), jawaban: j, skor, pembahasan: String(o.pembahasan).trim(), analisis: o.analisis_opsi || null, komp: o.kompetensi_diuji || '', strategi: o.strategi_mengerjakan || '' } };
 }
 function check(arr) {
   const ok = [], bad = [], dup = [], pool = S.bank.map(q => words(q.soal));
@@ -124,16 +191,22 @@ V.home = () => {
 };
 
 V.prompt = () => {
-  const p = S.pr;
+  const p = S.pr, paket = p.cat === 'PAKET', all = KISI[p.cat] || {};
+  const subs = !paket && p.materi !== 'ALL' ? all[p.materi] : [];
+  const sel = (bind, items, cur) => `<select data-bind="${bind}">${items.map(([v, t]) => `<option value="${esc(v)}" ${v == cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const href = S.ai === 'Claude' ? 'https://claude.ai/' : 'https://chatgpt.com/';
   return `<h2>Generator Prompt</h2>
 <div class="seg">${['ChatGPT', 'Claude'].map(a => `<button class="${S.ai === a ? 'on' : ''}" data-act="ai" data-v="${a}">${a}</button>`).join('')}</div>
-<div class="card"><label>Kategori</label><select data-bind="cat">${opts(['TWK', 'TIU', 'TKP'], p.cat)}</select>
-<label>Materi</label><select data-bind="materi">${opts(MATERI[p.cat], p.materi)}</select>
-<div class="row"><div><label>Jumlah soal</label><input type="number" min="1" max="30" value="${p.n}" data-bind="n"></div>
-<div><label>Tingkat</label><select data-bind="lvl">${opts(['Mudah', 'Sedang', 'Sulit'], p.lvl)}</select></div></div></div>
-<div class="card"><label>Prompt untuk ${S.ai}</label><textarea id="po" readonly>${esc(promptText())}</textarea>
-<div class="row"><button class="btn" data-act="copy">Salin prompt</button><a class="btn alt" target="_blank" rel="noopener" href="${S.ai === 'Claude' ? 'https://claude.ai/new' : 'https://chatgpt.com/'}">Buka ${S.ai}</a></div>
-<p class="muted" style="margin-top:8px">Tempel prompt di ${S.ai}, lalu salin hasil JSON ke menu Import.</p></div>`;
+<div class="card"><label>Kategori</label>${sel('cat', [['TWK', 'TWK'], ['TIU', 'TIU'], ['TKP', 'TKP'], ['PAKET', 'Paket SKD Lengkap']], p.cat)}
+${paket ? '<p class="muted" style="margin-top:8px">30 TWK + 35 TIU + 45 TKP = 110 soal. Dibuat 3 prompt terpisah agar jawaban AI tidak terpotong.</p>' : `<label>Materi</label>${sel('materi', [['ALL', 'Semua materi'], ...Object.keys(all).map(m => [m, m])], p.materi)}
+${subs.length ? `<label>Submateri</label>${sel('sub', [['ALL', 'Semua submateri'], ...subs.map(s => [s, s])], p.sub)}` : ''}
+<label>Jenis soal</label>${sel('jenis', JENIS[p.cat].map(j => [j, j]), p.jenis)}
+<label>Jumlah soal</label>${sel('np', [...[10, 20, 30, 50, 100].map(x => [x, x]), ['custom', 'Custom']], p.cust ? 'custom' : p.n)}
+${p.cust ? `<input type="number" min="1" max="200" value="${p.n}" data-bind="n" style="margin-top:8px">` : ''}`}
+<label>Level</label><p><span class="tag">HOTS (tetap)</span></p>
+<div class="row"><button class="btn" data-act="gen">Generate Prompt ${S.ai}</button></div></div>
+${S.out ? S.out.map((o, i) => `<div class="card"><label>${esc(o.label)}</label><textarea id="po${i}" readonly>${esc(o.text)}</textarea>
+<div class="row"><button class="btn" data-act="copy" data-i="${i}">Salin Prompt ${S.ai}</button><a class="btn alt" target="_blank" rel="noopener" href="${href}">Buka ${S.ai}</a></div></div>`).join('') + `<p class="muted">Tempel prompt di ${S.ai}, lalu salin hasil JSON ke menu Import.</p>` : ''}`;
 };
 
 V.imp = () => {
@@ -209,8 +282,18 @@ function render(top = true) {
 const go = n => { const e = S.exam; e.i = Math.min(e.qs.length - 1, Math.max(0, e.i + n)); persist(); render(); };
 const A = {
   tab: d => { S.tab = d.t; S.res = null; render(); },
-  ai: d => { S.ai = d.v; render(false); },
-  copy: () => { const t = $('#po'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => document.execCommand('copy')).finally(() => toast('Prompt disalin')); },
+  ai: d => { S.ai = d.v; S.out = null; render(false); },
+  gen: () => {
+    const p = S.pr;
+    S.out = p.cat === 'PAKET'
+      ? [['TWK', 30], ['TIU', 35], ['TKP', 45]].map(([c, n]) => ({ label: `${c} (${n} soal)`, text: buildPrompt(c, n, true) }))
+      : [{ label: `${p.cat} (${p.n} soal)`, text: buildPrompt(p.cat, p.n, false) }];
+    render(false);
+  },
+  copy: d => {
+    const t = $('#po' + d.i); t.select(); const ok = () => toast('Prompt disalin');
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(ok, () => { document.execCommand('copy'); ok(); });
+  },
   check: () => {
     S.txt = $('#imp').value;
     try { S.rep = check(parse(S.txt)); } catch (err) { S.rep = { ok: [], dup: [], bad: ['JSON tidak valid: ' + err.message] }; }
@@ -237,9 +320,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('input', e => { if (e.target.id === 'imp') S.txt = e.target.value; });
 document.addEventListener('change', e => {
   const k = e.target.dataset.bind; if (!k) return;
-  S.pr[k] = k === 'n' ? Math.min(30, Math.max(1, +e.target.value || 10)) : e.target.value;
-  if (k === 'cat') S.pr.materi = MATERI[S.pr.cat][0];
-  render(false);
+  const p = S.pr, v = e.target.value;
+  if (k === 'np') { p.cust = v === 'custom'; if (!p.cust) p.n = +v; }
+  else if (k === 'n') p.n = Math.min(200, Math.max(1, +v || 10));
+  else p[k] = v;
+  if (k === 'cat') { p.materi = 'ALL'; p.sub = 'ALL'; p.jenis = 'Campuran'; }
+  if (k === 'materi') p.sub = 'ALL';
+  S.out = null; render(false);
 });
 
 render();
